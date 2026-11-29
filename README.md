@@ -1,8 +1,8 @@
 # Tarkov Code Watcher
 
 Checks Reddit (r/EscapefromTarkov, r/EFT) and Google News every 15 minutes
-for new Escape from Tarkov promo code posts and sends them to your Discord
-channel. Runs for free on GitHub Actions – nothing to host.
+for new Escape from Tarkov promo code posts and sends them to my Discord
+channel.
 
 ## Notes
 
