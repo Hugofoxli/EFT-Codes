@@ -39,6 +39,7 @@ FEEDS = [
     },
     {
         "name": "Google News",
+        "require_tarkov": True,  # news search also returns unrelated games
         "url": "https://news.google.com/rss/search?"
         + urllib.parse.urlencode(
             {"q": '"Escape from Tarkov" promo code when:7d', "hl": "en-US", "gl": "US", "ceid": "US:en"}
@@ -50,6 +51,9 @@ FEEDS = [
 KEYWORDS = re.compile(r"\b(promo|promocode|promo-code|redeem|activation code|free code|new code|codes?)\b", re.I)
 # Posts that mention "code" but are about something else.
 NOISE = re.compile(r"\b(error code|source code|cheat|hack|bug|crash|BE error|code \d{3,})\b", re.I)
+
+# Must appear in news items, so other games' code articles are ignored.
+TARKOV = re.compile(r"\b(tarkov|EFT|battlestate|BSG)\b", re.I)
 
 # Things that look like codes: dashed blocks (6NU9-UFK1-...) or ALL-CAPS words 5+ chars.
 CODE_DASHED = re.compile(r"\b[A-Z0-9]{3,6}(?:-[A-Z0-9]{3,6}){1,5}\b")
@@ -103,8 +107,10 @@ def parse_feed(xml_bytes):
     return items
 
 
-def is_relevant(item):
+def is_relevant(item, require_tarkov=False):
     text = f"{item['title']} {item['summary']}"
+    if require_tarkov and not TARKOV.search(text):
+        return False
     if not KEYWORDS.search(text):
         return False
     if NOISE.search(item["title"]):
@@ -181,7 +187,7 @@ def main():
                 continue
             seen.append(item["id"])
             seen_set.add(item["id"])
-            if first_run or not is_relevant(item):
+            if first_run or not is_relevant(item, feed.get("require_tarkov", False)):
                 continue
             codes = find_codes(f"{item['title']} {item['summary']}")
             try:
